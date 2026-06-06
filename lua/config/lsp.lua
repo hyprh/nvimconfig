@@ -468,7 +468,7 @@ function M.setup_completion()
       { name = 'buffer' },
     }),
     experimental = {
-      ghost_text = true,
+      ghost_text = false,
     },
     formatting = {
       fields = { 'kind', 'abbr', 'menu' },
