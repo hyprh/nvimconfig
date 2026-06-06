@@ -40,6 +40,25 @@ return {
       vim.g.copilot_no_tab_map = true
     end,
     config = function()
+      local ok, copilot = pcall(require, '_copilot')
+      if ok then
+        copilot.lsp_request = function(client_id, method, params, bufnr)
+          local client = vim.lsp.get_client_by_id(client_id)
+          if not client then
+            return
+          end
+          if bufnr == vim.NIL then
+            bufnr = nil
+          end
+          local id
+          local handler = function(err, result)
+            vim.call('copilot#client#LspResponse', client_id, { id = id, error = err, result = result })
+          end
+          _, id = client.request(method, params, handler, bufnr)
+          return id
+        end
+      end
+
       vim.keymap.set('i', '<M-l>', 'copilot#Accept("\\<CR>")', {
         expr = true,
         replace_keycodes = false,
