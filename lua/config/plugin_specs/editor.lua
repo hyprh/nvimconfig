@@ -1,5 +1,42 @@
 local treesitter = require('config.treesitter')
 
+local function patch_copilot_lsp_request(copilot)
+  if type(copilot) ~= 'table' or copilot._nvim_config_lsp_request_patched then
+    return copilot
+  end
+
+  copilot.lsp_request = function(client_id, method, params, bufnr)
+    local client = vim.lsp.get_client_by_id(client_id)
+    if not client then
+      return
+    end
+    if bufnr == vim.NIL then
+      bufnr = nil
+    end
+    local id
+    local handler = function(err, result)
+      vim.call('copilot#client#LspResponse', client_id, { id = id, error = err, result = result })
+    end
+    _, id = client.request(method, params, handler, bufnr)
+    return id
+  end
+
+  copilot._nvim_config_lsp_request_patched = true
+  return copilot
+end
+
+local function preload_patched_copilot()
+  if package.loaded._copilot then
+    patch_copilot_lsp_request(package.loaded._copilot)
+    return
+  end
+
+  package.preload._copilot = function()
+    local path = vim.fn.stdpath('data') .. '/lazy/copilot.vim/lua/_copilot.lua'
+    return patch_copilot_lsp_request(dofile(path))
+  end
+end
+
 return {
   {
     'numToStr/Comment.nvim',
@@ -40,25 +77,12 @@ return {
       vim.g.copilot_no_tab_map = true
       vim.g.copilot_hide_during_completion = false
       vim.g.copilot_idle_delay = 100
+      preload_patched_copilot()
     end,
     config = function()
       local ok, copilot = pcall(require, '_copilot')
       if ok then
-        copilot.lsp_request = function(client_id, method, params, bufnr)
-          local client = vim.lsp.get_client_by_id(client_id)
-          if not client then
-            return
-          end
-          if bufnr == vim.NIL then
-            bufnr = nil
-          end
-          local id
-          local handler = function(err, result)
-            vim.call('copilot#client#LspResponse', client_id, { id = id, error = err, result = result })
-          end
-          _, id = client.request(method, params, handler, bufnr)
-          return id
-        end
+        patch_copilot_lsp_request(copilot)
       end
 
       vim.keymap.set('i', '<M-l>', 'copilot#Accept("\\<CR>")', {
