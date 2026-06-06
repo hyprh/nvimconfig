@@ -38,6 +38,8 @@ return {
     event = 'InsertEnter',
     init = function()
       vim.g.copilot_no_tab_map = true
+      vim.g.copilot_hide_during_completion = false
+      vim.g.copilot_idle_delay = 100
     end,
     config = function()
       local ok, copilot = pcall(require, '_copilot')
