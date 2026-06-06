@@ -37,6 +37,22 @@ local function preload_patched_copilot()
   end
 end
 
+local function call_copilot_function(name)
+  if vim.fn.exists('*' .. name) == 1 then
+    pcall(vim.fn[name])
+  end
+end
+
+local function wake_copilot()
+  call_copilot_function('copilot#Init')
+  call_copilot_function('copilot#OnFileType')
+  call_copilot_function('copilot#OnBufEnter')
+
+  if vim.fn.mode():match('^[iR]') then
+    call_copilot_function('copilot#OnInsertEnter')
+  end
+end
+
 return {
   {
     'numToStr/Comment.nvim',
@@ -84,6 +100,9 @@ return {
       if ok then
         patch_copilot_lsp_request(copilot)
       end
+
+      vim.schedule(wake_copilot)
+      vim.defer_fn(wake_copilot, 200)
 
       vim.keymap.set('i', '<M-l>', 'copilot#Accept("\\<CR>")', {
         expr = true,
