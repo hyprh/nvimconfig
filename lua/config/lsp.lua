@@ -417,6 +417,23 @@ function M.setup_completion()
     cmdline = '[Cmd]',
   }
 
+  local function accept_copilot_if_visible()
+    if vim.fn.exists('*copilot#GetDisplayedSuggestion') == 0 then
+      return false
+    end
+
+    local ok, suggestion = pcall(vim.fn['copilot#GetDisplayedSuggestion'])
+    if not ok or type(suggestion) ~= 'table' or suggestion.text == nil or suggestion.text == '' then
+      return false
+    end
+
+    local keys = vim.fn['copilot#Accept']('')
+    if keys ~= '' then
+      vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(keys, true, false, true), 'i', false)
+    end
+    return true
+  end
+
   cmp.setup({
     preselect = cmp.PreselectMode.None,
     completion = {
@@ -442,7 +459,9 @@ function M.setup_completion()
       ['<C-Space>'] = cmp.mapping.complete(),
       ['<CR>'] = cmp.mapping.confirm({ select = true }),
       ['<Tab>'] = cmp.mapping(function(fallback)
-        if cmp.visible() then
+        if vim.api.nvim_get_mode().mode == 'i' and accept_copilot_if_visible() then
+          return
+        elseif cmp.visible() then
           cmp.select_next_item({ behavior = cmp.SelectBehavior.Select })
         elseif luasnip.expand_or_jumpable() then
           luasnip.expand_or_jump()
