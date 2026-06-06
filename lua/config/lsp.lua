@@ -417,21 +417,17 @@ function M.setup_completion()
     cmdline = '[Cmd]',
   }
 
-  local function accept_copilot_if_visible()
+  local function copilot_accept_keys()
     if vim.fn.exists('*copilot#GetDisplayedSuggestion') == 0 then
-      return false
+      return nil
     end
 
     local ok, suggestion = pcall(vim.fn['copilot#GetDisplayedSuggestion'])
     if not ok or type(suggestion) ~= 'table' or suggestion.text == nil or suggestion.text == '' then
-      return false
+      return nil
     end
 
-    local keys = vim.fn['copilot#Accept']('')
-    if keys ~= '' then
-      vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(keys, true, false, true), 'i', false)
-    end
-    return true
+    return vim.fn['copilot#Accept']('', '')
   end
 
   cmp.setup({
@@ -458,17 +454,6 @@ function M.setup_completion()
       ['<C-e>'] = cmp.mapping.abort(),
       ['<C-Space>'] = cmp.mapping.complete(),
       ['<CR>'] = cmp.mapping.confirm({ select = true }),
-      ['<Tab>'] = cmp.mapping(function(fallback)
-        if vim.api.nvim_get_mode().mode == 'i' and accept_copilot_if_visible() then
-          return
-        elseif cmp.visible() then
-          cmp.select_next_item({ behavior = cmp.SelectBehavior.Select })
-        elseif luasnip.expand_or_jumpable() then
-          luasnip.expand_or_jump()
-        else
-          fallback()
-        end
-      end, { 'i', 's' }),
       ['<S-Tab>'] = cmp.mapping(function(fallback)
         if cmp.visible() then
           cmp.select_prev_item({ behavior = cmp.SelectBehavior.Select })
@@ -498,6 +483,30 @@ function M.setup_completion()
         menu = source_labels,
       }),
     },
+  })
+
+  vim.keymap.set({ 'i', 's' }, '<Tab>', function()
+    if vim.api.nvim_get_mode().mode == 'i' then
+      local keys = copilot_accept_keys()
+      if keys then
+        return keys
+      end
+    end
+
+    if cmp.visible() then
+      cmp.select_next_item({ behavior = cmp.SelectBehavior.Select })
+    elseif luasnip.expand_or_jumpable() then
+      luasnip.expand_or_jump()
+    else
+      return '\t'
+    end
+
+    return ''
+  end, {
+    expr = true,
+    replace_keycodes = false,
+    silent = true,
+    desc = 'Accept Copilot suggestion or next completion',
   })
 
   cmp.setup.cmdline({ '/', '?' }, {
