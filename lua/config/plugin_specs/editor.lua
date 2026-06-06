@@ -97,10 +97,19 @@ return {
         silent = true,
         desc = 'Accept Copilot suggestion',
       })
+      vim.keymap.set('i', '<F3>', 'copilot#Accept("\\<CR>")', {
+        expr = true,
+        replace_keycodes = false,
+        silent = true,
+        desc = 'Accept Copilot suggestion',
+      })
       vim.keymap.set('i', '<M-]>', '<Plug>(copilot-next)', { silent = true, desc = 'Next Copilot suggestion' })
       vim.keymap.set('i', '<M-[>', '<Plug>(copilot-previous)', { silent = true, desc = 'Previous Copilot suggestion' })
       vim.keymap.set('i', '<C-]>', '<Plug>(copilot-dismiss)', { silent = true, desc = 'Dismiss Copilot suggestion' })
       vim.keymap.set('i', '<C-g>', '<Plug>(copilot-suggest)', { silent = true, desc = 'Trigger Copilot suggestion' })
+      vim.keymap.set('i', '<F2>', function()
+        vim.fn['copilot#Suggest']()
+      end, { silent = true, desc = 'Trigger Copilot suggestion' })
     end,
   },
   {
