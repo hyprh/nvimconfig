@@ -33,30 +33,23 @@ return {
     },
   },
   {
-    'zbirenbaum/copilot.lua',
-    version = 'v2.0.4',
+    'github/copilot.vim',
     cmd = 'Copilot',
     event = 'InsertEnter',
-    opts = {
-      panel = {
-        enabled = false,
-      },
-      suggestion = {
-        enabled = true,
-        auto_trigger = true,
-        hide_during_completion = true,
-        debounce = 75,
-        keymap = {
-          accept = '<M-l>',
-          accept_word = false,
-          accept_line = false,
-          next = '<M-]>',
-          prev = '<M-[>',
-          dismiss = '<C-]>',
-          toggle_auto_trigger = false,
-        },
-      },
-    },
+    init = function()
+      vim.g.copilot_no_tab_map = true
+    end,
+    config = function()
+      vim.keymap.set('i', '<M-l>', 'copilot#Accept("\\<CR>")', {
+        expr = true,
+        replace_keycodes = false,
+        silent = true,
+        desc = 'Accept Copilot suggestion',
+      })
+      vim.keymap.set('i', '<M-]>', '<Plug>(copilot-next)', { silent = true, desc = 'Next Copilot suggestion' })
+      vim.keymap.set('i', '<M-[>', '<Plug>(copilot-previous)', { silent = true, desc = 'Previous Copilot suggestion' })
+      vim.keymap.set('i', '<C-]>', '<Plug>(copilot-dismiss)', { silent = true, desc = 'Dismiss Copilot suggestion' })
+    end,
   },
   {
     'nvim-treesitter/nvim-treesitter',
