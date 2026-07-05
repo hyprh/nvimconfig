@@ -95,4 +95,4 @@ Leader = `Space`。下面是最常用的一组,**完整键位手册见 [使用�
 
 ## 许可
 
-暂未指定许可协议,后续会补充 `LICENSE`(推荐 MIT)。
+基于 [MIT License](LICENSE) 开源。

@@ -154,4 +154,4 @@ Standing on the shoulders of the Neovim ecosystem — lazy.nvim, nvim-cmp, nvim-
 
 ## License
 
-Not yet licensed. A `LICENSE` file will be added — MIT is recommended for a configuration project.
+Released under the [MIT License](LICENSE).
