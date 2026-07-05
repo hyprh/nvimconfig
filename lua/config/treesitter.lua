@@ -24,6 +24,15 @@ function M.setup()
     return
   end
 
+  if vim.fn.has('win32') == 1 then
+    if vim.fn.exepath('gcc') ~= '' then
+      vim.env.CC = 'gcc'
+    end
+    if vim.fn.exepath('g++') ~= '' then
+      vim.env.CXX = 'g++'
+    end
+  end
+
   treesitter.setup({
     install_dir = vim.fn.stdpath('data') .. '/site',
   })

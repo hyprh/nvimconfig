@@ -19,7 +19,7 @@ return {
       },
       {
         'nvim-telescope/telescope-fzf-native.nvim',
-        build = 'make',
+        build = vim.fn.has('win32') == 1 and 'mingw32-make' or 'make',
       },
     },
     keys = {

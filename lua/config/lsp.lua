@@ -302,9 +302,16 @@ function M.setup_servers()
   local gopls_cmd = resolve_command({
     { 'gopls' },
   })
-  local lua_ls_cmd = resolve_command({
+  local lua_ls_candidates = {
     { 'lua-language-server' },
-  })
+  }
+  if vim.fn.has('win32') == 1 and vim.env.LOCALAPPDATA then
+    table.insert(lua_ls_candidates, {
+      vim.env.LOCALAPPDATA
+        .. '\\Microsoft\\WinGet\\Packages\\LuaLS.lua-language-server_Microsoft.Winget.Source_8wekyb3d8bbwe\\bin\\lua-language-server.exe',
+    })
+  end
+  local lua_ls_cmd = resolve_command(lua_ls_candidates)
   local pyright_cmd = resolve_command({
     { 'basedpyright-langserver', '--stdio' },
     { 'pyright-langserver', '--stdio' },
@@ -432,6 +439,20 @@ function M.setup_completion()
 
   cmp.setup({
     preselect = cmp.PreselectMode.None,
+    sorting = {
+      priority_weight = 2,
+      comparators = {
+        cmp.config.compare.offset,
+        cmp.config.compare.exact,
+        -- recently_used moved ABOVE score so the item you last picked floats to the top
+        cmp.config.compare.recently_used,
+        cmp.config.compare.score,
+        cmp.config.compare.kind,
+        cmp.config.compare.sort_text,
+        cmp.config.compare.length,
+        cmp.config.compare.order,
+      },
+    },
     completion = {
       completeopt = 'menu,menuone,noinsert',
     },
@@ -454,6 +475,23 @@ function M.setup_completion()
       ['<C-e>'] = cmp.mapping.abort(),
       ['<C-Space>'] = cmp.mapping.complete(),
       ['<CR>'] = cmp.mapping.confirm({ select = true }),
+      ['<Tab>'] = cmp.mapping(function(fallback)
+        if vim.api.nvim_get_mode().mode == 'i' then
+          local keys = copilot_accept_keys()
+          if keys then
+            vim.api.nvim_feedkeys(keys, 'i', false)
+            return
+          end
+        end
+
+        if cmp.visible() then
+          cmp.select_next_item({ behavior = cmp.SelectBehavior.Select })
+        elseif luasnip.expand_or_jumpable() then
+          luasnip.expand_or_jump()
+        else
+          fallback()
+        end
+      end, { 'i', 's' }),
       ['<S-Tab>'] = cmp.mapping(function(fallback)
         if cmp.visible() then
           cmp.select_prev_item({ behavior = cmp.SelectBehavior.Select })
@@ -478,35 +516,23 @@ function M.setup_completion()
       fields = { 'kind', 'abbr', 'menu' },
       format = lspkind.cmp_format({
         mode = 'symbol_text',
-        maxwidth = 50,
+        maxwidth = 60,
         ellipsis_char = '…',
         menu = source_labels,
+        before = function(entry, vim_item)
+          -- clangd returns each function overload with the SAME label (e.g. "sort")
+          -- and puts the distinguishing parameter signature in labelDetails.detail.
+          -- lspkind's symbol_text mode drops labelDetails, so overloads that differ
+          -- only by parameters all render identically. Append it so they're distinct.
+          local ci = entry.completion_item
+          local ld = ci and ci.labelDetails
+          if ld and ld.detail and ld.detail ~= '' then
+            vim_item.abbr = vim_item.abbr .. ld.detail
+          end
+          return vim_item
+        end,
       }),
     },
-  })
-
-  vim.keymap.set({ 'i', 's' }, '<Tab>', function()
-    if vim.api.nvim_get_mode().mode == 'i' then
-      local keys = copilot_accept_keys()
-      if keys then
-        return keys
-      end
-    end
-
-    if cmp.visible() then
-      cmp.select_next_item({ behavior = cmp.SelectBehavior.Select })
-    elseif luasnip.expand_or_jumpable() then
-      luasnip.expand_or_jump()
-    else
-      return '\t'
-    end
-
-    return ''
-  end, {
-    expr = true,
-    replace_keycodes = false,
-    silent = true,
-    desc = 'Accept Copilot suggestion or next completion',
   })
 
   cmp.setup.cmdline({ '/', '?' }, {
