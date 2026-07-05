@@ -23,7 +23,10 @@ opt.colorcolumn = '120'
 opt.mouse = 'a'
 opt.cursorline = true
 opt.updatetime = 200
-opt.timeoutlen = 100
+-- time to complete a mapped sequence. Too low (e.g. 100) makes two-key maps like
+-- `gd`/`gr` time out between keystrokes and fall back to Vim's built-in behaviour.
+opt.timeoutlen = 300
+-- key-code timeout only (fast <Esc>); unrelated to mapped sequences above.
 opt.ttimeoutlen = 10
 opt.completeopt = { 'menu', 'menuone', 'noselect' }
 opt.foldmethod = 'expr'
