@@ -83,6 +83,8 @@ return {
     },
     opts = {
       autoinstall = true,
+      -- open Codex in a right-hand vertical split instead of a floating window
+      panel = true,
     },
   },
   {
@@ -130,6 +132,34 @@ return {
         vim.fn['copilot#Suggest']()
       end, { silent = true, desc = 'Trigger Copilot suggestion' })
     end,
+  },
+  {
+    'coder/claudecode.nvim',
+    -- default keymaps use <leader>a* which clashes with our LSP code-action maps,
+    -- so we bind our own under <leader>c* (parallel to Codex's <leader>cc).
+    cmd = {
+      'ClaudeCode',
+      'ClaudeCodeFocus',
+      'ClaudeCodeSelectModel',
+      'ClaudeCodeAdd',
+      'ClaudeCodeSend',
+      'ClaudeCodeDiffAccept',
+      'ClaudeCodeDiffDeny',
+    },
+    keys = {
+      { '<leader>cl', '<cmd>ClaudeCode<cr>', desc = 'Toggle Claude Code', mode = { 'n', 't' } },
+      { '<leader>cs', '<cmd>ClaudeCodeSend<cr>', desc = 'Send selection to Claude', mode = 'x' },
+      { '<leader>ca', '<cmd>ClaudeCodeDiffAccept<cr>', desc = 'Accept Claude diff' },
+      { '<leader>cx', '<cmd>ClaudeCodeDiffDeny<cr>', desc = 'Deny Claude diff' },
+    },
+    opts = {
+      terminal = {
+        split_side = 'right',
+        split_width_percentage = 0.30,
+        -- use Neovim's built-in terminal so we don't need folke/snacks.nvim
+        provider = 'native',
+      },
+    },
   },
   {
     'nvim-treesitter/nvim-treesitter',
