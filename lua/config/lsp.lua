@@ -444,9 +444,8 @@ function M.setup_completion()
       comparators = {
         cmp.config.compare.offset,
         cmp.config.compare.exact,
-        -- recently_used moved ABOVE score so the item you last picked floats to the top
-        cmp.config.compare.recently_used,
         cmp.config.compare.score,
+        cmp.config.compare.recently_used,
         cmp.config.compare.kind,
         cmp.config.compare.sort_text,
         cmp.config.compare.length,
@@ -503,9 +502,9 @@ function M.setup_completion()
       end, { 'i', 's' }),
     }),
     sources = cmp.config.sources({
-      { name = 'nvim_lsp' },
-      { name = 'luasnip' },
-      { name = 'path' },
+      { name = 'nvim_lsp', priority = 1000 },
+      { name = 'luasnip', priority = 500 },
+      { name = 'path', priority = 250 },
     }, {
       { name = 'buffer' },
     }),
