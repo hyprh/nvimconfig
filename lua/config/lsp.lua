@@ -287,7 +287,8 @@ function M.setup_servers()
       '--background-index',
       '--clang-tidy',
       '-j=32',
-      '--completion-style=detailed',
+      '--completion-style=bundled',
+      '--limit-results=20',
       '--cross-file-rename',
     },
     {
@@ -295,7 +296,8 @@ function M.setup_servers()
       '--background-index',
       '--clang-tidy',
       '-j=32',
-      '--completion-style=detailed',
+      '--completion-style=bundled',
+      '--limit-results=20',
       '--cross-file-rename',
     },
   })
@@ -445,9 +447,9 @@ function M.setup_completion()
         cmp.config.compare.offset,
         cmp.config.compare.exact,
         cmp.config.compare.score,
+        cmp.config.compare.sort_text,
         cmp.config.compare.recently_used,
         cmp.config.compare.kind,
-        cmp.config.compare.sort_text,
         cmp.config.compare.length,
         cmp.config.compare.order,
       },
@@ -519,10 +521,7 @@ function M.setup_completion()
         ellipsis_char = '…',
         menu = source_labels,
         before = function(entry, vim_item)
-          -- clangd returns each function overload with the SAME label (e.g. "sort")
-          -- and puts the distinguishing parameter signature in labelDetails.detail.
-          -- lspkind's symbol_text mode drops labelDetails, so overloads that differ
-          -- only by parameters all render identically. Append it so they're distinct.
+          -- lspkind's symbol_text mode drops clangd's labelDetails.
           local ci = entry.completion_item
           local ld = ci and ci.labelDetails
           if ld and ld.detail and ld.detail ~= '' then
